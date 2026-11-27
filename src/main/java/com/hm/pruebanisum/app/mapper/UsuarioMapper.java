@@ -1,28 +1,25 @@
 package com.hm.pruebanisum.app.mapper;
 
+import com.hm.pruebanisum.app.models.dto.PhoneDto;
 import com.hm.pruebanisum.app.models.dto.UserRequestDto;
 import com.hm.pruebanisum.app.models.dto.UserResponseDto;
 import com.hm.pruebanisum.app.models.entities.Phone;
 import com.hm.pruebanisum.app.models.entities.Usuario;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
-public class UsuarioMapper {
+public final class UsuarioMapper {
 
     private UsuarioMapper() {}
 
     public static Usuario dtoToEntity(UserRequestDto userRequestDto) {
         return Usuario.builder()
-                .email(userRequestDto.getEmail())
-                .name(userRequestDto.getName())
-                .password(userRequestDto.getPassword())
-                .phones(userRequestDto.getPhones().stream()
-                        .map(dto -> Phone.builder()
-                                .contryCode(dto.getContrycode())
-                                .number(dto.getNumber())
-                                .cityCode(dto.getCitycode())
-                                .build()).collect(Collectors.toList())
-                )
+                .email(userRequestDto.email())
+                .name(userRequestDto.name())
+                .password(userRequestDto.password())
+                .phones(toPhones(userRequestDto.phones()))
                 .active(true)
                 .build();
     }
@@ -39,28 +36,25 @@ public class UsuarioMapper {
     }
 
     public static Usuario requestDtoToEntity(UserRequestDto userRequestDto, Usuario usuario) {
-        usuario.setName(userRequestDto.getName());
-        usuario.setPassword(userRequestDto.getPassword());
-        usuario.addPhones(userRequestDto.getPhones().stream()
-                .map(dto -> Phone.builder()
-                        .cityCode(dto.getCitycode())
-                        .number(dto.getNumber())
-                        .contryCode(dto.getContrycode())
-                        .build())
-                .collect(Collectors.toList()));
+        usuario.setName(userRequestDto.name());
+        usuario.setPassword(userRequestDto.password());
+        usuario.addPhones(toPhones(userRequestDto.phones()));
         return usuario;
     }
 
     public static UserResponseDto entitiyUpdatedToDto(Usuario usuario, String token) {
-        return UserResponseDto.builder()
-                .id(usuario.getId())
-                .created(usuario.getCreatedAt())
-                .modified(usuario.getUpdateAt())
-                .token(token)
-                .lastLogin(usuario.getLastLogin())
-                .active(usuario.isActive())
-                .modified(usuario.getUpdateAt())
-                .build();
+        return entityToDto(usuario, token);
+    }
+
+    // La lista debe ser mutable (no usar Stream.toList()): JPA la administra y addPhones la modifica
+    private static List<Phone> toPhones(List<PhoneDto> phones) {
+        return phones.stream()
+                .map(dto -> Phone.builder()
+                        .cityCode(dto.citycode())
+                        .number(dto.number())
+                        .contryCode(dto.contrycode())
+                        .build())
+                .collect(Collectors.toCollection(ArrayList::new));
     }
 
 }

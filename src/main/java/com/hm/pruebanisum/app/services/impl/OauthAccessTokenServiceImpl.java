@@ -1,7 +1,6 @@
 package com.hm.pruebanisum.app.services.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hm.pruebanisum.app.exceptions.DataBaseException;
 import com.hm.pruebanisum.app.models.entities.OauthAccessToken;
 import com.hm.pruebanisum.app.repository.OauthAccessTokenRepository;
@@ -22,7 +21,7 @@ public class OauthAccessTokenServiceImpl implements IOauthAccessTokenService {
 
     @Override
     @Transactional
-    public OauthAccessToken save(OauthAccessToken oauthAccessToken) throws JsonProcessingException {
+    public OauthAccessToken save(OauthAccessToken oauthAccessToken) {
         try {
             return repository.save(oauthAccessToken);
         } catch (Exception ex) {

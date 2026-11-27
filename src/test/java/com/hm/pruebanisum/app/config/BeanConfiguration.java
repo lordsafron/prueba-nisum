@@ -9,7 +9,7 @@ public class BeanConfiguration {
 
     @Bean
     public JWTTokenManager jwtTokenManager() {
-        return new JWTTokenManager(new JwtBeanConfig());
+        return new JWTTokenManager(new JwtBeanConfig("QJzx0QTSfOQOal8Hi2WLkZ9smB4pXEUW3JOSu6IkcDI=", "3600"));
     }
 
 }

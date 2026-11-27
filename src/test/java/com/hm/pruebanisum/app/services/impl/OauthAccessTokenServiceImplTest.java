@@ -1,7 +1,6 @@
 package com.hm.pruebanisum.app.services.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hm.pruebanisum.app.Datos;
 import com.hm.pruebanisum.app.exceptions.DataBaseException;
 import com.hm.pruebanisum.app.repository.OauthAccessTokenRepository;
@@ -29,7 +28,7 @@ class OauthAccessTokenServiceImplTest {
     }
 
     @Test
-    void save() throws JsonProcessingException {
+    void save() {
         // given
         var entity = Datos.OAUTH_ACCESS_TOKEN;
         when(repository.save(entity))
@@ -41,7 +40,7 @@ class OauthAccessTokenServiceImplTest {
     }
 
     @Test
-    void save_throwException() throws JsonProcessingException {
+    void save_throwException() {
         // given
         var entity = Datos.OAUTH_ACCESS_TOKEN;
         when(repository.save(entity))

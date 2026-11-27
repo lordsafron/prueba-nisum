@@ -1,5 +1,7 @@
 ## PRUEBA-NISUM
 
+#### Requiere JDK 25 (Spring Boot 4.2, Gradle 9)
+
 ### URL swagger: http://localhost:8080/swagger-ui/index.html
 
 #### Entidad relación y export postman están en la carpeta 'Documentos'

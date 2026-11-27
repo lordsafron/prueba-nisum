@@ -1,77 +1,77 @@
 package com.hm.pruebanisum.app.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hm.pruebanisum.app.util.JWTTokenManager;
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
-import javax.servlet.Filter;
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 @Slf4j
 @Service
 @Order(1)
+@RequiredArgsConstructor
 public class AuthFilter implements Filter {
 
-    @Autowired
-    private JWTTokenManager jwtTokenManager;
+    private static final List<String> PUBLIC_PATHS = List.of("/user", "/swagger", "/api-docs");
+    private static final List<String> PUBLIC_METHODS = List.of(HttpMethod.POST.name(), HttpMethod.GET.name());
 
-    @Autowired
-    private ObjectMapper mapper;
-
+    private final JWTTokenManager jwtTokenManager;
+    private final ObjectMapper mapper;
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException, ServletException {
-        if (Objects.nonNull(((HttpServletRequest) request).getRequestURI()) &&
-                (((HttpServletRequest) request).getRequestURI().contains("/user") ||
-                ((HttpServletRequest) request).getRequestURI().contains("/swagger") ||
-                ((HttpServletRequest) request).getRequestURI().contains("/api-docs")) &&
-                (((HttpServletRequest) request).getMethod().equals("POST") ||
-                ((HttpServletRequest) request).getMethod().equals("GET"))) {
-            log.info("metodo: " + ((HttpServletRequest) request).getMethod());
+        var httpRequest = (HttpServletRequest) request;
+
+        if (isPublicResource(httpRequest)) {
+            log.info("metodo: {}", httpRequest.getMethod());
             chain.doFilter(request, response);
             return;
         }
-        String token = ((HttpServletRequest) request).getHeader("Authorization");
-        if (Objects.isNull(token)) {
-            response(response, "Recurso no autorizado", HttpStatus.UNAUTHORIZED);
+
+        var token = httpRequest.getHeader(HttpHeaders.AUTHORIZATION);
+        if (token == null) {
+            writeError((HttpServletResponse) response, "Recurso no autorizado", HttpStatus.UNAUTHORIZED);
             return;
         }
 
         try {
             jwtTokenManager.decodeJWT(token);
         } catch (Exception ex) {
-            response(response, ex.getMessage(), HttpStatus.FORBIDDEN);
+            writeError((HttpServletResponse) response, ex.getMessage(), HttpStatus.FORBIDDEN);
             return;
         }
 
         chain.doFilter(request, response);
-
     }
 
-    private void response(ServletResponse response, String message, HttpStatus httpStatus) throws IOException {
-        var httpServletResponse = (HttpServletResponse) response;
+    private boolean isPublicResource(HttpServletRequest request) {
+        var uri = request.getRequestURI();
+        return uri != null
+                && PUBLIC_PATHS.stream().anyMatch(uri::contains)
+                && PUBLIC_METHODS.contains(request.getMethod());
+    }
 
-        Map<String, Object> errorDetails = new HashMap<>();
-        errorDetails.put("mensaje", message);
+    private void writeError(HttpServletResponse response, String message, HttpStatus httpStatus) throws IOException {
+        response.setStatus(httpStatus.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 
-        httpServletResponse.setStatus(httpStatus.value());
-        httpServletResponse.setContentType(MediaType.APPLICATION_JSON_VALUE);
-
-        mapper.writeValue(httpServletResponse.getWriter(), errorDetails);
+        mapper.writeValue(response.getWriter(), Map.of("mensaje", message));
     }
 
 }

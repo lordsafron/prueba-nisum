@@ -1,12 +1,10 @@
 package com.hm.pruebanisum.app.application;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.hm.pruebanisum.app.exceptions.BusinessException;
 import com.hm.pruebanisum.app.mapper.UsuarioMapper;
 import com.hm.pruebanisum.app.models.dto.UserRequestDto;
 import com.hm.pruebanisum.app.models.dto.UserResponseDto;
 import com.hm.pruebanisum.app.models.entities.OauthAccessToken;
-import com.hm.pruebanisum.app.models.entities.Usuario;
 import com.hm.pruebanisum.app.services.IOauthAccessTokenService;
 import com.hm.pruebanisum.app.services.IUserService;
 import com.hm.pruebanisum.app.util.JWTTokenManager;
@@ -14,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -27,10 +24,8 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     @Override
     @Transactional
-    public UserResponseDto createUser(UserRequestDto userRequestDto) throws JsonProcessingException {
-        Optional<Usuario> oUsuarioBD = userService.findByEmail(userRequestDto.getEmail());
-
-        if (oUsuarioBD.isPresent()) {
+    public UserResponseDto createUser(UserRequestDto userRequestDto) {
+        if (userService.findByEmail(userRequestDto.email()).isPresent()) {
             throw new BusinessException("El correo ya registrado");
         }
 
@@ -48,36 +43,31 @@ public class ApplicationServiceImpl implements IApplicationService {
 
     @Override
     @Transactional
-    public UserResponseDto updateUser(UserRequestDto userRequestDto, String token) throws JsonProcessingException {
-        Optional<Usuario> oUsuarioBD = userService.findByEmail(userRequestDto.getEmail());
+    public UserResponseDto updateUser(UserRequestDto userRequestDto, String token) {
+        var usuarioBD = userService.findByEmail(userRequestDto.email())
+                .orElseThrow(() -> new BusinessException("El Usuario %s no existe".formatted(userRequestDto.email())));
 
-        if (oUsuarioBD.isEmpty()) {
-            throw new BusinessException(String.format("El Usuario %s no existe", userRequestDto.getEmail()));
-        }
-
-        if (!oUsuarioBD.get().isActive()) {
-            throw new BusinessException(String.format("El usuario %s se encuentra inactivo", userRequestDto.getEmail()));
+        if (!usuarioBD.isActive()) {
+            throw new BusinessException("El usuario %s se encuentra inactivo".formatted(userRequestDto.email()));
         }
 
         var usuarioUpdated =
-                userService.save(UsuarioMapper.requestDtoToEntity(userRequestDto, oUsuarioBD.get()));
+                userService.save(UsuarioMapper.requestDtoToEntity(userRequestDto, usuarioBD));
 
         return UsuarioMapper.entitiyUpdatedToDto(usuarioUpdated, token);
     }
 
     @Override
     @Transactional
-    public UserResponseDto changeStatusUser(String email, String token) throws JsonProcessingException {
-        Optional<Usuario> oUsuarioBD = userService.findByEmail(email);
+    public UserResponseDto changeStatusUser(String email, String token) {
+        var usuarioBD = userService.findByEmail(email)
+                .orElseThrow(() -> new BusinessException("El Usuario %s no existe".formatted(email)));
 
-        if (oUsuarioBD.isEmpty()) {
-            throw new BusinessException(String.format("El Usuario %s no existe", email));
+        if (!usuarioBD.isActive()) {
+            throw new BusinessException("El Usuario %s ya está inactivo".formatted(email));
         }
-        if (!oUsuarioBD.get().isActive()) {
-            throw new BusinessException(String.format("El Usuario %s ya está inactivo", email));
-        }
-        oUsuarioBD.get().setActive(!oUsuarioBD.get().isActive());
-        var usuarioUpdated = userService.save(oUsuarioBD.get());
+        usuarioBD.setActive(false);
+        var usuarioUpdated = userService.save(usuarioBD);
 
         return UsuarioMapper.entitiyUpdatedToDto(usuarioUpdated, token);
     }

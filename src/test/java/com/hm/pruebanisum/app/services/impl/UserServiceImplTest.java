@@ -1,7 +1,6 @@
 package com.hm.pruebanisum.app.services.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hm.pruebanisum.app.config.DefaultJpaTestConfiguration;
 import com.hm.pruebanisum.app.exceptions.DataBaseException;
 import com.hm.pruebanisum.app.repository.UserRepository;
@@ -63,7 +62,7 @@ class UserServiceImplTest {
     }
 
     @Test
-    void save() throws JsonProcessingException {
+    void save() {
         // given
         var entity = USUARIO_BD;
         when(userRepository.save(entity))
@@ -76,7 +75,7 @@ class UserServiceImplTest {
     }
 
     @Test
-    void save_throwException() throws JsonProcessingException {
+    void save_throwException() {
         // given
         var entity = USUARIO_BD;
         when(userRepository.save(entity))

@@ -1,11 +1,9 @@
 package com.hm.pruebanisum.app.models.enums;
 
 import com.hm.pruebanisum.app.exceptions.BadRequestException;
-import lombok.NoArgsConstructor;
 
-import java.util.List;
+import java.util.Arrays;
 
-@NoArgsConstructor
 public enum DocumentTypeEnum {
 
     CC,
@@ -14,8 +12,7 @@ public enum DocumentTypeEnum {
     UNKNOWN;
 
     public static DocumentTypeEnum fromString(String value) {
-        return List.of(values())
-                .stream()
+        return Arrays.stream(values())
                 .filter(v -> v.name().equalsIgnoreCase(value))
                 .findFirst()
                 //En caso que sea optional

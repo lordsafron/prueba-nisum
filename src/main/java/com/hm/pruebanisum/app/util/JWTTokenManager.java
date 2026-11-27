@@ -5,13 +5,13 @@ import com.hm.pruebanisum.app.exceptions.TokenDecodeException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
-import javax.crypto.spec.SecretKeySpec;
-import javax.xml.bind.DatatypeConverter;
-import java.util.Calendar;
+import javax.crypto.SecretKey;
+import java.time.Instant;
 import java.util.Date;
 
 @Component
@@ -21,49 +21,43 @@ public class JWTTokenManager {
     private final JwtBeanConfig config;
 
     public String createJWT(String id, String issuer, String subject) {
+        var now = Instant.now();
 
-        var signatureAlgorithm = SignatureAlgorithm.HS256;
+        var builder = Jwts.builder()
+                .id(id)
+                .issuedAt(Date.from(now))
+                .subject(subject)
+                .issuer(issuer)
+                .signWith(signingKey(), Jwts.SIG.HS256);
 
-        long nowMillis = System.currentTimeMillis();
-        var now = new Date(nowMillis);
-
-        byte[] apiKeySecretBytes = DatatypeConverter.parseBase64Binary(config.getSecretKey());
-        var signingKey = new SecretKeySpec(apiKeySecretBytes, signatureAlgorithm.getJcaName());
-
-        var builder = Jwts.builder().setId(id)
-                .setIssuedAt(now)
-                .setSubject(subject)
-                .setIssuer(issuer)
-                .signWith(signatureAlgorithm, signingKey);
-
-        if (Long.parseLong(config.getExpiryTime()) >= 0) {
-            Date exp = addSeconds(now, Integer.parseInt(config.getExpiryTime()));
-            builder.setExpiration(exp);
+        var expiryTime = Long.parseLong(config.expiryTime());
+        if (expiryTime >= 0) {
+            builder.expiration(Date.from(addSeconds(now, expiryTime)));
         }
 
         return builder.compact();
     }
 
     public Claims decodeJWT(String jwt) {
-        Claims claims;
         try {
-            claims = Jwts.parser()
-                .setSigningKey(DatatypeConverter.parseBase64Binary(config.getSecretKey()))
-                .parseClaimsJws(jwt.split(" ")[1]).getBody();
-
-        } catch (ExpiredJwtException ex) {
+            return Jwts.parser()
+                    .verifyWith(signingKey())
+                    .build()
+                    .parseSignedClaims(jwt.split(" ")[1])
+                    .getPayload();
+        } catch (ExpiredJwtException _) {
             throw new TokenDecodeException("token expirado");
-        } catch (Exception ex) {
+        } catch (Exception _) {
             throw new TokenDecodeException("token no válido");
         }
-        return claims;
     }
 
-    public Date addSeconds(Date date, Integer seconds) {
-        var cal = Calendar.getInstance();
-        cal.setTime(date);
-        cal.add(Calendar.SECOND, seconds);
-        return cal.getTime();
+    public Instant addSeconds(Instant instant, long seconds) {
+        return instant.plusSeconds(seconds);
+    }
+
+    private SecretKey signingKey() {
+        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(config.secretKey()));
     }
 
 }

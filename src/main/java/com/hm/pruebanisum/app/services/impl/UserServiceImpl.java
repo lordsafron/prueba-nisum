@@ -1,7 +1,6 @@
 package com.hm.pruebanisum.app.services.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.hm.pruebanisum.app.exceptions.DataBaseException;
 import com.hm.pruebanisum.app.models.entities.Usuario;
 import com.hm.pruebanisum.app.repository.UserRepository;
@@ -35,7 +34,7 @@ public class UserServiceImpl implements IUserService {
 
     @Override
     @Transactional
-    public Usuario save(Usuario usuario) throws JsonProcessingException {
+    public Usuario save(Usuario usuario) {
         try {
             return repository.save(usuario);
         } catch (Exception ex) {

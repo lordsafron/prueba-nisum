@@ -5,7 +5,7 @@ import org.springframework.validation.BindingResult;
 
 import java.util.stream.Collectors;
 
-public class ValidationUtil {
+public final class ValidationUtil {
 
     private ValidationUtil() {}
 
@@ -13,8 +13,8 @@ public class ValidationUtil {
         if (result.hasErrors()) {
             throw new BadRequestException(
                     result.getFieldErrors()
-                            .stream().map(err ->
-                                    "El campo " + err.getField() + " " + err.getDefaultMessage())
+                            .stream()
+                            .map(err -> "El campo %s %s".formatted(err.getField(), err.getDefaultMessage()))
                             .collect(Collectors.joining(", "))
             );
         }

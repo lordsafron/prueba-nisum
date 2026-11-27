@@ -1,6 +1,5 @@
 package com.hm.pruebanisum.app.application;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.hm.pruebanisum.app.exceptions.BusinessException;
 import com.hm.pruebanisum.app.models.dto.UserResponseDto;
 import com.hm.pruebanisum.app.services.IOauthAccessTokenService;
@@ -46,7 +45,7 @@ class ApplicationServiceImplTest {
     }
 
     @Test
-    void testCreateUser() throws JsonProcessingException {
+    void testCreateUser() {
         when(userService.findByEmail(anyString())).thenReturn(Optional.empty());
         when(userService.save(any())).thenReturn(USUARIO_BD_SAVE);
         when(jwtTokenManager.createJWT(anyString(), anyString(), anyString())).thenReturn(TOKEN);
@@ -73,7 +72,7 @@ class ApplicationServiceImplTest {
     }
 
     @Test
-    void testUpdateUser() throws JsonProcessingException {
+    void testUpdateUser() {
         when(userService.findByEmail(anyString())).thenReturn(Optional.of(USUARIO_BD));
         when(userService.save(any())).thenReturn(USUARIO_UPDATE);
 
@@ -85,7 +84,7 @@ class ApplicationServiceImplTest {
     }
 
     @Test
-    void testUpdateUserWhenUserNotExist() throws JsonProcessingException {
+    void testUpdateUserWhenUserNotExist() {
         when(userService.findByEmail(anyString())).thenReturn(Optional.empty());
 
         assertThrows(BusinessException.class, () -> applicationService.updateUser(USER_REQUEST_DTO_UPDATE, TOKEN));
@@ -96,7 +95,7 @@ class ApplicationServiceImplTest {
     }
 
     @Test
-    void testUpdateUserWhenUserDisabled() throws JsonProcessingException {
+    void testUpdateUserWhenUserDisabled() {
         when(userService.findByEmail(anyString())).thenReturn(Optional.of(USUARIO_DISABLED));
 
         BusinessException businessException = assertThrows(BusinessException.class, () -> applicationService.updateUser(USER_REQUEST_DTO_UPDATE, TOKEN));
