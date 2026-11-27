@@ -9,9 +9,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Instant;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class JWTTokenManagerTest {
 
@@ -32,7 +30,7 @@ class JWTTokenManagerTest {
 
         String jwt = jwtTokenManager.createJWT(id, issuer, subject);
 
-        assertTrue(jwt.length() > 0);
+        assertFalse(jwt.isEmpty());
     }
 
     @Test
@@ -43,7 +41,7 @@ class JWTTokenManagerTest {
 
         String jwt = "Bearer ".concat(jwtTokenManager.createJWT(id, issuer, subject));
 
-        assertTrue(jwt.length() > 0);
+        assertFalse(jwt.isEmpty());
 
 
         Claims claims = jwtTokenManager.decodeJWT(jwt);
